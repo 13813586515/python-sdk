@@ -14,8 +14,10 @@ def get_display_name(obj: Tool | Resource | Prompt | ResourceTemplate | Implemen
     human-readable names in their user interfaces. When servers provide a 'title'
     field, it should be preferred over the programmatic 'name' field for display.
 
-    For tools: title > annotations.title > name
-    For other objects: title > name
+    Precedence is uniform across every object type: title > name. The dedicated
+    ``title`` field is the single, spec-blessed source for a human-readable label;
+    ``annotations.title`` is a behavioural hint, not a display field, so it no
+    longer participates in name resolution.
 
     Example:
         ```python
@@ -32,15 +34,7 @@ def get_display_name(obj: Tool | Resource | Prompt | ResourceTemplate | Implemen
     Returns:
         The display name to use for UI presentation
     """
-    if isinstance(obj, Tool):
-        # Tools have special precedence: title > annotations.title > name
-        if hasattr(obj, "title") and obj.title is not None:
-            return obj.title
-        if obj.annotations and hasattr(obj.annotations, "title") and obj.annotations.title is not None:
-            return obj.annotations.title
-        return obj.name
-    else:
-        # All other objects: title > name
-        if hasattr(obj, "title") and obj.title is not None:
-            return obj.title
-        return obj.name
+    # Uniform precedence for every object type: title > name.
+    if hasattr(obj, "title") and obj.title is not None:
+        return obj.title
+    return obj.name
