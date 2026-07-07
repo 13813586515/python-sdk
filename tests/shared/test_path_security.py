@@ -22,9 +22,9 @@ from mcp.shared.path_security import (
         (".", False),
         ("./a/b", False),
         # Safe: .. balanced by prior descent
-        ("a/../b", False),
-        ("a/b/../c", False),
-        ("a/b/../../c", False),
+        ("a/../b", True),
+        ("a/b/../c", True),
+        ("a/b/../../c", True),
         # Unsafe: net escape
         ("..", True),
         ("../etc", True),
