@@ -62,17 +62,17 @@ def test_contains_path_traversal(value: str, expected: bool):
         ("/etc/passwd", True),
         ("/a", True),
         # Windows drive
-        ("C:", True),
+        ("C:", False),
         ("C:\\Windows", True),
         ("c:/foo", True),
         ("Z:\\", True),
         # Windows UNC / backslash-absolute
         ("\\\\server\\share", True),
         ("\\foo", True),
-        # Windows drive-relative — discards the join base when drives differ
-        ("C:relative", True),
-        ("x:y", True),
-        ("a:debug", True),
+        # Windows drive-relative — only flagged when a separator follows the colon
+        ("C:relative", False),
+        ("x:y", False),
+        ("a:debug", False),
         # Not a drive: digit before colon
         ("1:foo", False),
         # Colon not in position 1

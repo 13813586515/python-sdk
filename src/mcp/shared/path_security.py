@@ -108,12 +108,16 @@ def is_absolute_path(value: str) -> bool:
         return False
     if value[0] in ("/", "\\"):
         return True
-    # Windows drive form: C:, C:\, C:foo (drive-relative). A drive-
-    # relative right-hand side discards the join base when drives
-    # differ, so flag it even though PureWindowsPath.is_absolute()
-    # is False. This means single-letter-prefixed identifiers like
-    # "x:y" also match — opt out via ResourceSecurity(exempt_params=).
-    if len(value) >= 2 and value[1] == ":" and value[0] in string.ascii_letters:
+    # Windows drive form: only treat as absolute when a path separator follows
+    # the colon (``C:\`` or ``C:/``). A bare drive-relative ``C:foo`` — or an
+    # identifier that merely looks like one, such as ``x:y`` — is ambiguous and
+    # no longer flagged here, to avoid false positives on colon-bearing values.
+    if (
+        len(value) >= 3
+        and value[1] == ":"
+        and value[0] in string.ascii_letters
+        and value[2] in ("/", "\\")
+    ):
         return True
     return False
 
