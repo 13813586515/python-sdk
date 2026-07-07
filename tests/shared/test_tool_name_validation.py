@@ -5,7 +5,6 @@ import logging
 import pytest
 
 from mcp.shared.tool_name_validation import (
-    issue_tool_name_warning,
     validate_and_warn_tool_name,
     validate_tool_name,
 )
@@ -125,30 +124,6 @@ def test_validate_tool_name_warns_on_trailing_dot() -> None:
     result = validate_tool_name("get.user.")
     assert result.is_valid is True
     assert any("starts or ends with a dot" in w for w in result.warnings)
-
-
-# Tests for issue_tool_name_warning function
-
-
-def test_issue_tool_name_warning_logs_warnings(caplog: pytest.LogCaptureFixture) -> None:
-    """Warnings should be logged at WARNING level."""
-    warnings = ["Warning 1", "Warning 2"]
-    with caplog.at_level(logging.WARNING):
-        issue_tool_name_warning("test-tool", warnings)
-
-    assert 'Tool name validation warning for "test-tool"' in caplog.text
-    assert "- Warning 1" in caplog.text
-    assert "- Warning 2" in caplog.text
-    assert "Tool registration will proceed" in caplog.text
-    assert "SEP-986" in caplog.text
-
-
-def test_issue_tool_name_warning_no_logging_for_empty_warnings(caplog: pytest.LogCaptureFixture) -> None:
-    """Empty warnings list should not produce any log output."""
-    with caplog.at_level(logging.WARNING):
-        issue_tool_name_warning("test-tool", [])
-
-    assert caplog.text == ""
 
 
 # Tests for validate_and_warn_tool_name function

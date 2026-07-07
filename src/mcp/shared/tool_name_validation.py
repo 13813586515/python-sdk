@@ -94,24 +94,6 @@ def validate_tool_name(name: str) -> ToolNameValidationResult:
     return ToolNameValidationResult(is_valid=True, warnings=warnings)
 
 
-def issue_tool_name_warning(name: str, warnings: list[str]) -> None:
-    """Log warnings for non-conforming tool names.
-
-    Args:
-        name: The tool name that triggered the warnings.
-        warnings: List of warning messages to log.
-    """
-    if not warnings:
-        return
-
-    logger.warning(f'Tool name validation warning for "{name}":')
-    for warning in warnings:
-        logger.warning(f"  - {warning}")
-    logger.warning("Tool registration will proceed, but this may cause compatibility issues.")
-    logger.warning("Consider updating the tool name to conform to the MCP tool naming standard.")
-    logger.warning(f"See SEP-986 ({SEP_986_URL}) for more details.")
-
-
 def validate_and_warn_tool_name(name: str) -> bool:
     """Validate a tool name and issue warnings for non-conforming names.
 
@@ -125,5 +107,11 @@ def validate_and_warn_tool_name(name: str) -> bool:
         True if the name is valid, False otherwise.
     """
     result = validate_tool_name(name)
-    issue_tool_name_warning(name, result.warnings)
+    if result.warnings:
+        logger.warning(f'Tool name validation warning for "{name}":')
+        for warning in result.warnings:
+            logger.warning(f"  - {warning}")
+        logger.warning("Tool registration will proceed, but this may cause compatibility issues.")
+        logger.warning("Consider updating the tool name to conform to the MCP tool naming standard.")
+        logger.warning(f"See SEP-986 ({SEP_986_URL}) for more details.")
     return result.is_valid
