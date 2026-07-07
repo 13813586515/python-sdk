@@ -222,7 +222,7 @@ class ResourceTemplate(BaseModel):
         """
         try:
             # Add context to params if needed
-            params = inject_context(self.fn, params, context, self.context_kwarg)
+            params = inject_context(self.fn, params, context, context_kwarg=self.context_kwarg)
 
             fn = self.fn
             if is_async_callable(fn):

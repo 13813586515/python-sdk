@@ -161,7 +161,7 @@ class Prompt(BaseModel):
 
         try:
             # Add context to arguments if needed
-            call_args = inject_context(self.fn, arguments or {}, context, self.context_kwarg)
+            call_args = inject_context(self.fn, arguments or {}, context, context_kwarg=self.context_kwarg)
 
             fn = self.fn
             if is_async_callable(fn):

@@ -50,6 +50,7 @@ def inject_context(
     fn: Callable[..., Any],
     kwargs: dict[str, Any],
     context: Any | None,
+    *,
     context_kwarg: str | None,
 ) -> dict[str, Any]:
     """Inject context into function kwargs if needed.
