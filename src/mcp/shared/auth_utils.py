@@ -28,7 +28,7 @@ def resource_url_from_server_url(url: str | HttpUrl | AnyUrl) -> str:
     return canonical
 
 
-def check_resource_allowed(requested_resource: str, configured_resource: str) -> bool:
+def check_resource_allowed(requested_resource: str, *, configured_resource: str) -> bool:
     """Check if a requested resource URL matches a configured resource URL.
 
     A requested resource matches if it has the same scheme, domain, port,
