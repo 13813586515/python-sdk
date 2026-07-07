@@ -53,7 +53,7 @@ def contains_path_traversal(value: str) -> bool:
         >>> contains_path_traversal("a/../../b")
         True
         >>> contains_path_traversal("a/../b")
-        False
+        True
         >>> contains_path_traversal("1.0..2.0")
         False
         >>> contains_path_traversal("..")
@@ -65,15 +65,11 @@ def contains_path_traversal(value: str) -> bool:
     Returns:
         ``True`` if the path would escape its starting directory.
     """
-    depth = 0
-    for part in value.replace("\\", "/").split("/"):
-        if part == "..":
-            depth -= 1
-            if depth < 0:
-                return True
-        elif part and part != ".":
-            depth += 1
-    return False
+    # Reject any `..` component outright. The earlier depth-balanced check
+    # allowed a `..` that stayed within the origin (e.g. "a/../b"), but a `..`
+    # component is still a symlink-escape and normalisation hazard, so treat
+    # every `..` segment as traversal regardless of surrounding depth.
+    return any(part == ".." for part in value.replace("\\", "/").split("/"))
 
 
 def is_absolute_path(value: str) -> bool:
