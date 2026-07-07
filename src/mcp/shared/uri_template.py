@@ -304,7 +304,8 @@ class UriTemplate:
 
         A cheap heuristic for distinguishing concrete URIs from templates
         without the cost of full parsing. Returns ``True`` if the string
-        contains at least one ``{...}`` pair.
+        contains a ``{...}`` pair enclosing at least one character; an empty
+        ``{}`` carries no expression and is treated as a concrete URI.
 
         Example::
 
@@ -318,7 +319,10 @@ class UriTemplate:
             not guarantee :meth:`parse` will succeed.
         """
         open_i = value.find("{")
-        return open_i != -1 and value.find("}", open_i) != -1
+        if open_i == -1:
+            return False
+        close_i = value.find("}", open_i)
+        return close_i > open_i + 1
 
     @classmethod
     def parse(

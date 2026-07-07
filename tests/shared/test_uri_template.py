@@ -26,6 +26,7 @@ def test_parse_literal_only():
         ("{", False),
         ("}", False),
         ("}{", False),
+        ("{}", False),
         ("prefix{+path}/suffix", True),
         ("{invalid syntax but still a template}", True),
     ],
