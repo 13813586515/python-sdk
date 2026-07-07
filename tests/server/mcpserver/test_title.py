@@ -195,7 +195,7 @@ async def test_resource_title():
 async def test_get_display_name_utility():
     """Test the get_display_name utility function."""
 
-    # Test tool precedence: title > annotations.title > name
+    # Test tool precedence: title > name (uniform across object types)
     tool_name_only = Tool(name="test_tool", input_schema={})
     assert get_display_name(tool_name_only) == "test_tool"
 
@@ -203,7 +203,7 @@ async def test_get_display_name_utility():
     assert get_display_name(tool_with_title) == "Test Tool"
 
     tool_with_annotations = Tool(name="test_tool", input_schema={}, annotations=ToolAnnotations(title="Annotated Tool"))
-    assert get_display_name(tool_with_annotations) == "Annotated Tool"
+    assert get_display_name(tool_with_annotations) == "test_tool"
 
     tool_with_both = Tool(
         name="test_tool", title="Primary Title", input_schema={}, annotations=ToolAnnotations(title="Secondary Title")
