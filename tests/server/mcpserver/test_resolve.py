@@ -70,7 +70,8 @@ from mcp.server.mcpserver.resolve import (
     _StateEntry,
     _uses_input_required,
     find_resolved_parameters,
-    returns_input_required,
+    _has_input_required_arm,
+    _type_hints,
 )
 from mcp.server.mcpserver.tools.base import Tool
 from mcp.shared.exceptions import MCPError
@@ -1733,7 +1734,7 @@ def test_tool_combining_resolvers_with_input_required_return_is_rejected(annotat
     async def manual() -> InputRequiredResult:
         raise NotImplementedError  # pragma: no cover - only registration is exercised
 
-    assert returns_input_required(manual)
+    assert _has_input_required_arm(_type_hints(manual).get("return"))
 
 
 def test_unevaluable_alias_and_parameterized_generics_declare_no_arm():
@@ -1751,13 +1752,13 @@ def test_unevaluable_alias_and_parameterized_generics_declare_no_arm():
         raise NotImplementedError  # pragma: no cover
 
     lazy.__annotations__["return"] = _UnevaluableAlias()
-    assert not returns_input_required(lazy)
+    assert not _has_input_required_arm(_type_hints(lazy).get("return"))
 
     @mcp.tool()
     async def listy(login: Annotated[Login, Resolve(lookup)]) -> list[str]:
         raise NotImplementedError  # pragma: no cover
 
-    assert not returns_input_required(listy)
+    assert not _has_input_required_arm(_type_hints(listy).get("return"))
 
 
 @pytest.mark.anyio

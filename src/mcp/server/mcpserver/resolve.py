@@ -244,17 +244,6 @@ def find_resolved_parameters(fn: Callable[..., Any]) -> dict[str, tuple[Resolve,
     return resolved
 
 
-def returns_input_required(fn: Callable[..., Any]) -> bool:
-    """True when `fn`'s return annotation carries an `InputRequiredResult` arm.
-
-    Used at tool registration to reject combining `Resolve(...)` parameters with a
-    hand-rolled `InputRequiredResult` flow: a call has a single
-    `input_responses`/`request_state` channel, so the two flows would overwrite
-    each other's state and the call could never converge.
-    """
-    return _has_input_required_arm(_type_hints(fn).get("return"))
-
-
 def _has_input_required_arm(annotation: Any) -> bool:
     """Walk an annotation's arms through `Annotated`, type aliases, and unions."""
     if get_origin(annotation) is Annotated:
