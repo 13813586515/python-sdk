@@ -14,37 +14,10 @@ from mcp_types import (
 )
 
 from mcp.server.validation import (
-    check_sampling_tools_capability,
     validate_sampling_tools,
     validate_tool_use_result_messages,
 )
 from mcp.shared.exceptions import MCPError
-
-# Tests for check_sampling_tools_capability function
-
-
-def test_check_sampling_tools_capability_returns_false_when_caps_none() -> None:
-    """Returns False when client_caps is None."""
-    assert check_sampling_tools_capability(None) is False
-
-
-def test_check_sampling_tools_capability_returns_false_when_sampling_none() -> None:
-    """Returns False when client_caps.sampling is None."""
-    caps = ClientCapabilities()
-    assert check_sampling_tools_capability(caps) is False
-
-
-def test_check_sampling_tools_capability_returns_false_when_tools_none() -> None:
-    """Returns False when client_caps.sampling.tools is None."""
-    caps = ClientCapabilities(sampling=SamplingCapability())
-    assert check_sampling_tools_capability(caps) is False
-
-
-def test_check_sampling_tools_capability_returns_true_when_tools_present() -> None:
-    """Returns True when sampling.tools is present."""
-    caps = ClientCapabilities(sampling=SamplingCapability(tools=SamplingToolsCapability()))
-    assert check_sampling_tools_capability(caps) is True
-
 
 # Tests for validate_sampling_tools function
 

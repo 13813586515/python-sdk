@@ -8,24 +8,6 @@ from mcp_types import INVALID_PARAMS, ClientCapabilities, SamplingMessage, Tool,
 from mcp.shared.exceptions import MCPError
 
 
-def check_sampling_tools_capability(client_caps: ClientCapabilities | None) -> bool:
-    """Check if the client supports sampling tools capability.
-
-    Args:
-        client_caps: The client's declared capabilities
-
-    Returns:
-        True if client supports sampling.tools, False otherwise
-    """
-    if client_caps is None:
-        return False
-    if client_caps.sampling is None:
-        return False
-    if client_caps.sampling.tools is None:
-        return False
-    return True
-
-
 def wants_sampling_tools(tools: list[Tool] | None, tool_choice: ToolChoice | None) -> bool:
     """Whether a sampling request is tools-mode: `sampling.tools` gated, array-capable answer."""
     return tools is not None or tool_choice is not None
@@ -47,7 +29,12 @@ def validate_sampling_tools(
         MCPError: If tools/tool_choice are provided but client doesn't support them
     """
     if wants_sampling_tools(tools, tool_choice):
-        if not check_sampling_tools_capability(client_caps):
+        capable = (
+            client_caps is not None
+            and client_caps.sampling is not None
+            and client_caps.sampling.tools is not None
+        )
+        if not capable:
             raise MCPError(code=INVALID_PARAMS, message="Client does not support sampling tools capability")
 
 
