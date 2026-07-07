@@ -42,7 +42,7 @@ class CacheHint:
 CacheableResultT = TypeVar("CacheableResultT", bound=types.CacheableResult)
 
 
-def apply_cache_hint(result: CacheableResultT, hint: CacheHint) -> CacheableResultT:
+def apply_cache_hint(result: CacheableResultT, *, hint: CacheHint) -> CacheableResultT:
     """Fill `ttl_ms`/`cache_scope` on `result` from `hint`.
 
     Per-field: a field the handler set explicitly - even to its default value,

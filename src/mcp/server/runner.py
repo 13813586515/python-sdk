@@ -214,7 +214,7 @@ class ServerRunner(Generic[LifespanT]):
             # MRTR carve-out: `input_required` interim results, typed or mapping, never get hints.
             if (hint := self.server.cache_hints.get(method)) is not None:
                 if isinstance(result, CacheableResult):
-                    result = apply_cache_hint(result, hint)
+                    result = apply_cache_hint(result, hint=hint)
                 elif isinstance(result, Mapping) and not _methods.is_input_required(result):
                     # Hint keys first so wire keys the handler set win, matching `apply_cache_hint` precedence.
                     result = {"ttlMs": hint.ttl_ms, "cacheScope": hint.scope, **result}

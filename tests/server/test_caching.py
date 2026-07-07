@@ -51,7 +51,7 @@ def test_apply_cache_hint_fills_only_the_fields_the_handler_left_unset() -> None
     """SDK-defined precedence, per field: the handler's explicit `ttl_ms` stays,
     the unset `cache_scope` takes the hint's value."""
     result = ListToolsResult(tools=[], ttl_ms=10)
-    filled = apply_cache_hint(result, CacheHint(ttl_ms=60_000, scope="public"))
+    filled = apply_cache_hint(result, hint=CacheHint(ttl_ms=60_000, scope="public"))
     assert filled.ttl_ms == 10
     assert filled.cache_scope == "public"
 
@@ -61,7 +61,7 @@ def test_apply_cache_hint_never_overrides_explicit_fields_even_at_default_values
     decision, not an absence - the hint must not replace it (`model_fields_set`
     distinguishes the two)."""
     result = ListToolsResult(tools=[], ttl_ms=0, cache_scope="private")
-    assert apply_cache_hint(result, CacheHint(ttl_ms=60_000, scope="public")) is result
+    assert apply_cache_hint(result, hint=CacheHint(ttl_ms=60_000, scope="public")) is result
 
 
 def test_a_non_cacheable_method_in_cache_hints_is_rejected_at_server_construction() -> None:
