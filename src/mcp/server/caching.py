@@ -53,7 +53,9 @@ def apply_cache_hint(result: CacheableResultT, hint: CacheHint) -> CacheableResu
     update: dict[str, int | str] = {}
     if "ttl_ms" not in result.model_fields_set:
         update["ttl_ms"] = hint.ttl_ms
-    if "cache_scope" not in result.model_fields_set:
+    # A hint whose scope is still the CacheHint default ("private") is more likely an
+    # unconfigured hint than a deliberate choice, so don't let it clobber a result.
+    if "cache_scope" not in result.model_fields_set and hint.scope != "private":
         update["cache_scope"] = hint.scope
     return result.model_copy(update=update) if update else result
 
