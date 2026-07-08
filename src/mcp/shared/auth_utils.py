@@ -51,10 +51,11 @@ def check_resource_allowed(requested_resource: str, configured_resource: str) ->
     if requested.scheme.lower() != configured.scheme.lower() or requested.netloc.lower() != configured.netloc.lower():
         return False
 
-    # Normalize trailing slashes before comparison so that
-    # "/foo" and "/foo/" are treated as equivalent.
-    requested_path = requested.path
-    configured_path = configured.path
+    # Normalize case and trailing slashes before comparison so that a config
+    # typo in casing doesn't wrongly reject an otherwise-matching child
+    # resource, and "/foo" and "/foo/" are treated as equivalent.
+    requested_path = requested.path.lower()
+    configured_path = configured.path.lower()
     if not requested_path.endswith("/"):
         requested_path += "/"
     if not configured_path.endswith("/"):
