@@ -61,8 +61,10 @@ def inject_context(
         context_kwarg: The name of the parameter to inject into
 
     Returns:
-        Updated kwargs with context injected if applicable
+        Updated kwargs with context injected if applicable. A key the caller
+        already put in `kwargs` under `context_kwarg` is left untouched -
+        injection never overrides a value the caller explicitly provided.
     """
-    if context_kwarg is not None and context is not None:
+    if context_kwarg is not None and context is not None and context_kwarg not in kwargs:
         return {**kwargs, context_kwarg: context}
     return kwargs
