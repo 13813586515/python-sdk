@@ -62,15 +62,16 @@ from mcp.server.mcpserver.resolve import (
     _check_elicit_return,
     _decode_state,
     _encode_state,
+    _has_input_required_arm,
     _outcome_from_state,
     _render_request,
     _request_digest,
     _resolver_key,
     _state_key,
     _StateEntry,
+    _type_hints,
     _uses_input_required,
     find_resolved_parameters,
-    returns_input_required,
 )
 from mcp.server.mcpserver.tools.base import Tool
 from mcp.shared.exceptions import MCPError
@@ -1713,27 +1714,27 @@ async def test_dynamic_schema_resolver_restores_across_rounds():
         IRRAliasGeneric[str],  # subscripted generic alias
     ],
 )
-def test_tool_combining_resolvers_with_input_required_return_is_rejected(annotation: Any):
-    # A call has one input_responses/request_state channel: resolver elicitation
-    # and a hand-rolled InputRequiredResult body cannot share it.
+def test_tool_combining_resolvers_with_input_required_return_registers(annotation: Any):
+    # Registration itself no longer inspects the return annotation for this
+    # combination; Tool.run()'s in-call guard covers a body that actually
+    # returns an InputRequiredResult instance.
     mcp = MCPServer(name="ChannelOwnership", request_state_security=RequestStateSecurity.ephemeral())
 
     async def lookup(ctx: Context) -> Login:
-        return Login(username="x")  # pragma: no cover - registration is rejected
+        return Login(username="x")  # pragma: no cover - only registration is exercised
 
     async def combo(login: Annotated[Login, Resolve(lookup)]):
         raise NotImplementedError  # pragma: no cover
 
     combo.__annotations__["return"] = annotation
-    with pytest.raises(InvalidSignature, match="combines Resolve\\(\\.\\.\\.\\) parameters"):
-        mcp.tool()(combo)
+    mcp.tool()(combo)
 
     # Without resolver parameters the hand-rolled form remains available.
     @mcp.tool()
     async def manual() -> InputRequiredResult:
         raise NotImplementedError  # pragma: no cover - only registration is exercised
 
-    assert returns_input_required(manual)
+    assert _has_input_required_arm(_type_hints(manual).get("return"))
 
 
 def test_unevaluable_alias_and_parameterized_generics_declare_no_arm():
@@ -1751,13 +1752,13 @@ def test_unevaluable_alias_and_parameterized_generics_declare_no_arm():
         raise NotImplementedError  # pragma: no cover
 
     lazy.__annotations__["return"] = _UnevaluableAlias()
-    assert not returns_input_required(lazy)
+    assert not _has_input_required_arm(_type_hints(lazy).get("return"))
 
     @mcp.tool()
     async def listy(login: Annotated[Login, Resolve(lookup)]) -> list[str]:
         raise NotImplementedError  # pragma: no cover
 
-    assert not returns_input_required(listy)
+    assert not _has_input_required_arm(_type_hints(listy).get("return"))
 
 
 @pytest.mark.anyio
